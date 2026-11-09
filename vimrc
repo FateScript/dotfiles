@@ -49,6 +49,22 @@ filetype plugin indent on    " required
 syntax on
 
 let mapleader = "\<Space>"
+
+" Clipboard copy also works in terminal Vim without +clipboard, including SSH.
+function! s:CopyClipboard(text) abort
+    " Send OSC 52 to the terminal; system() would otherwise capture it.
+    let output = system('"$HOME/.local/bin/yank" 2>&1 > /dev/tty', a:text)
+    if v:shell_error
+        echoerr 'Clipboard: ' . substitute(output, '\n\+$', '', '')
+    endif
+endfunction
+
+" Space+y: selection; Space+yy: current line; Space+Y: whole buffer.
+xnoremap <silent> <leader>y y:<C-u>call <SID>CopyClipboard(getreg('"'))<CR>
+nnoremap <silent> <leader>yy yy:<C-u>call <SID>CopyClipboard(getreg('"'))<CR>
+nnoremap <silent> <leader>Y :<C-u>%Clipboard<CR>
+command! -range=% Clipboard call <SID>CopyClipboard(join(getline(<line1>, <line2>), "\n") . "\n")
+
 inoremap jj <Esc>`^`       " map Esc to jj
 
 "highlight current line

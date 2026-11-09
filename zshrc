@@ -17,8 +17,15 @@ function safe_export_path() {
 export ZSH="$HOME/.oh-my-zsh"
 export FZF_DEFAULT_OPTS='--bind ctrl-d:page-down,ctrl-u:page-up'  # like vim
 export PYTHONBREAKPOINT="ipdb.set_trace"
-# enable gruvbox work in vimrc
-export TERM=xterm-256color
+# Preserve the terminal's capabilities; only fall back for missing terminfo.
+if (( $+commands[infocmp] )) && [[ -n $TERM && $TERM != dumb ]]; then
+    if ! infocmp "$TERM" >/dev/null 2>&1; then
+        if infocmp xterm-256color >/dev/null 2>&1; then
+            print -u2 -- "Missing terminfo for $TERM; falling back to xterm-256color."
+            export TERM=xterm-256color
+        fi
+    fi
+fi
 
 setopt complete_aliases  # enable alias completion
 

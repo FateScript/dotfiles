@@ -528,22 +528,6 @@ p() {
     fi
 }
 
-# ANSI escape code related functions
-# learn more at https://en.wikipedia.org/wiki/ANSI_escape_code
-yank()
-{
-    # Copy the input to the clipboard, when pbcopy/xclip is not available
-    # The terminal should support OSC 52 escape sequence protocol
-    # Example: echo "hello" | yank
-    # Reference: https://sunaku.github.io/tmux-yank-osc52.html
-    local text=$( cat "$@" )
-    input() { printf %s "$text" }
-
-    len=$( input | wc -c ) max=74994
-    test $len -gt $max && echo "$0: input is $(( len - max )) bytes too long" >&2
-    printf "\e]52;c;$( input | base64 | tr -d '\r\n' )\a"
-}
-
 dedup_path() {
     # dedup dir variable of path env
     local dedup_path=""
